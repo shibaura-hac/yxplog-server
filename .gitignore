@@ -1,4 +1,6 @@
 .vscode/
+/target
 contests_data/
 *.csv
 db.json
+db.json.tmp

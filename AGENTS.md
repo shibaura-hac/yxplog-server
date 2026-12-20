@@ -1,10 +1,7 @@
 # Agent Instructions
 
-## Frontend Verification Mandate
+## OpenAPI-First Workflow
 
-Agents MUST always verify that the frontend works correctly after any changes to UI components, routes, or styling. 
-
-To fulfill this mandate:
-- Use the **`playwright-debugger`** skill or the `playwright-cli` tool directly.
-- Verify that pages render correctly and that navigation links (e.g., Logo, Settings, Contests) work as expected.
-- For interactive features like QSO registration or contest creation, simulate user input and verify state updates via snapshots or console logs.
+- [`openapi.yml`](./openapi.yml) is the source of truth for all HTTP endpoints and request/response schemas.
+- Regenerate `crates/yxplog-openapi` with `openapi-generator-cli -g rust-axum` whenever `openapi.yml` changes; do not hand-edit generated files in `crates/yxplog-openapi`.
+- Verify changes with `cargo test`.

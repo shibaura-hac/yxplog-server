@@ -3,20 +3,26 @@
     yxplog-server
 </h1>
 
-QSO logging system developed by JA1YXP.
+QSO logging system REST API server developed by JA1YXP, written in Rust with an OpenAPI-first architecture.
 
-API Design: https://gist.github.com/alpaca-honke/04a775060111d94ac1d0ada242471a41
+## OpenAPI Specification & Code Generation
 
-# Screenshots
+The API contract is defined in [`openapi.yml`](./openapi.yml). The Axum server crate in [`crates/yxplog-openapi`](./crates/yxplog-openapi) is auto-generated from `openapi.yml` using `openapi-generator-cli`:
 
-## Default
-![image](./screenshots/1.png)
+```bash
+openapi-generator-cli validate -i openapi.yml
+openapi-generator-cli generate -i openapi.yml -g rust-axum -o crates/yxplog-openapi \
+  --additional-properties=packageName=yxplog_openapi,packageVersion=0.2.0
+```
 
-## Dark Mode
-![image](./screenshots/2.png)
+## Running the Server
 
-## Status Page (with metrics and activity chart)
-![image](./screenshots/status.png)
+```bash
+cargo run -- --port 8080
+```
 
-## Contests Management
-![image](./screenshots/contests.png)
+## Testing
+
+```bash
+cargo test
+```

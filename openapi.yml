@@ -1,0 +1,697 @@
+openapi: 3.0.3
+info:
+  title: yxplog-server API
+  version: 0.2.0
+  description: QSO logging system REST API developed by JA1YXP.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: qso
+    description: QSO log registration, retrieval, editing, search, import, and export
+  - name: contests
+    description: Contest and contest template management
+  - name: system
+    description: Server status, statistics, DXCC lookup, and client IP
+
+paths:
+  /api/register:
+    post:
+      tags:
+        - qso
+      summary: Register a new QSO entry
+      operationId: registerQso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QsoInput'
+      responses:
+        '200':
+          description: QSO registration result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterQsoResponse'
+        '400':
+          description: Invalid QSO payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterQsoResponse'
+
+  /api/get:
+    post:
+      tags:
+        - qso
+      summary: Retrieve recent QSOs or QSOs since a given ID
+      operationId: getQsos
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetQsoRequest'
+      responses:
+        '200':
+          description: List of QSOs enriched with DXCC country flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QsoWithFlag'
+
+  /api/edit:
+    post:
+      tags:
+        - qso
+      summary: Edit an existing QSO entry by ID
+      operationId: editQso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditQsoRequest'
+      responses:
+        '200':
+          description: QSO edit result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditQsoResponse'
+        '400':
+          description: Invalid edit payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditQsoResponse'
+
+  /api/search:
+    post:
+      tags:
+        - qso
+      summary: Search QSOs by callsign substring
+      operationId: searchQsos
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchQsoRequest'
+      responses:
+        '200':
+          description: Matching QSOs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchQsoResponse'
+
+  /api/import:
+    post:
+      tags:
+        - qso
+      summary: Import QSOs from a CTESTWIN CSV file
+      operationId: importCsv
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: CSV import result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResponse'
+        '400':
+          description: No file uploaded or invalid CSV
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/export:
+    get:
+      tags:
+        - qso
+      summary: Export QSOs within an epoch-second range in JARL text format
+      operationId: exportLogs
+      parameters:
+        - name: start
+          in: query
+          required: true
+          description: Start timestamp in epoch seconds
+          schema:
+            type: integer
+            format: int64
+        - name: end
+          in: query
+          required: true
+          description: End timestamp in epoch seconds
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Exported QSO log in plain text
+          headers:
+            Content-Disposition:
+              description: Attachment filename header
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Missing or invalid start/end parameters
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/contests:
+    get:
+      tags:
+        - contests
+      summary: List all defined contests
+      operationId: listContests
+      responses:
+        '200':
+          description: List of contests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contest'
+    post:
+      tags:
+        - contests
+      summary: Create a new contest definition
+      operationId: createContest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContestRequest'
+      responses:
+        '200':
+          description: Created contest with generated UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contest'
+    delete:
+      tags:
+        - contests
+      summary: Delete a contest by ID
+      operationId: deleteContest
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Contest UUID
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Contest deleted
+        '400':
+          description: Missing or invalid contest ID
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: Contest not found
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/templates:
+    get:
+      tags:
+        - contests
+      summary: List available contest templates
+      operationId: listTemplates
+      responses:
+        '200':
+          description: List of contest templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContestTemplate'
+
+  /api/country:
+    get:
+      tags:
+        - system
+      summary: Look up DXCC country information for a callsign
+      operationId: lookupCountry
+      parameters:
+        - name: callsign
+          in: query
+          required: true
+          description: Amateur radio callsign
+          schema:
+            type: string
+      responses:
+        '200':
+          description: DXCC lookup result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryResponse'
+        '400':
+          description: Missing callsign parameter
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/status:
+    get:
+      tags:
+        - system
+      summary: Get server uptime, active sessions, and QSO statistics
+      operationId: getStatus
+      responses:
+        '200':
+          description: Current server status and statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerStatus'
+
+  /api/stats/qso_time:
+    get:
+      tags:
+        - system
+      summary: Get hourly QSO counts over time
+      operationId: getQsoTimeStats
+      responses:
+        '200':
+          description: Hourly QSO counts sorted by timestamp ascending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QsoTimePoint'
+
+  /api/ip:
+    get:
+      tags:
+        - system
+      summary: Get the requesting client's IP address
+      operationId: getClientIp
+      responses:
+        '200':
+          description: Client IP address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IpResponse'
+
+components:
+  schemas:
+    QsoInput:
+      type: object
+      required:
+        - band
+        - mode
+        - call
+        - rrst
+        - srst
+        - memo
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Epoch timestamp in milliseconds (auto-generated if omitted)
+        band:
+          type: string
+          example: "7"
+        mode:
+          type: string
+          example: "CW"
+        call:
+          type: string
+          example: "JA1YXP"
+        rrst:
+          type: string
+          example: "599"
+        srst:
+          type: string
+          example: "599"
+        memo:
+          type: string
+          example: ""
+        operator:
+          type: string
+          example: "JA1YXP"
+        pw:
+          type: string
+          example: "M"
+
+    Qso:
+      type: object
+      required:
+        - id
+        - band
+        - mode
+        - call
+        - rrst
+        - srst
+        - memo
+      properties:
+        id:
+          type: integer
+          format: int64
+        band:
+          type: string
+        mode:
+          type: string
+        call:
+          type: string
+        rrst:
+          type: string
+        srst:
+          type: string
+        memo:
+          type: string
+        operator:
+          type: string
+        pw:
+          type: string
+
+    QsoWithFlag:
+      type: object
+      required:
+        - id
+        - band
+        - mode
+        - call
+        - rrst
+        - srst
+        - memo
+        - flag
+      properties:
+        id:
+          type: integer
+          format: int64
+        band:
+          type: string
+        mode:
+          type: string
+        call:
+          type: string
+        rrst:
+          type: string
+        srst:
+          type: string
+        memo:
+          type: string
+        operator:
+          type: string
+        pw:
+          type: string
+        flag:
+          type: string
+          example: "🇯🇵"
+
+    RegisterQsoResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: boolean
+        qso:
+          $ref: '#/components/schemas/Qso'
+        message:
+          type: string
+
+    GetQsoRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Return QSOs strictly after this QSO ID; omit for latest 20
+        agent:
+          type: string
+        operator:
+          type: string
+
+    EditQsoRequest:
+      type: object
+      required:
+        - id
+        - qso
+      properties:
+        id:
+          type: integer
+          format: int64
+        qso:
+          $ref: '#/components/schemas/QsoInput'
+
+    EditQsoResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: boolean
+        qso:
+          $ref: '#/components/schemas/Qso'
+        msg:
+          type: string
+
+    SearchQsoRequest:
+      type: object
+      properties:
+        call:
+          type: string
+
+    SearchQsoResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: boolean
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Qso'
+        msg:
+          type: string
+
+    ImportResponse:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: boolean
+        message:
+          type: string
+
+    Contest:
+      type: object
+      required:
+        - id
+        - name
+        - contest_type
+        - year
+        - start
+        - end
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        contest_type:
+          type: string
+        year:
+          type: integer
+          format: int32
+        start:
+          type: integer
+          format: int64
+        end:
+          type: integer
+          format: int64
+
+    CreateContestRequest:
+      type: object
+      required:
+        - name
+        - contest_type
+        - year
+        - start
+        - end
+      properties:
+        name:
+          type: string
+        contest_type:
+          type: string
+        year:
+          type: integer
+          format: int32
+        start:
+          type: integer
+          format: int64
+        end:
+          type: integer
+          format: int64
+
+    ContestTemplate:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+
+    CountryResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: boolean
+        name:
+          type: string
+        code:
+          type: string
+        flag:
+          type: string
+        message:
+          type: string
+
+    ClientSession:
+      type: object
+      required:
+        - id
+        - operator
+        - agent
+        - lastSeen
+      properties:
+        id:
+          type: string
+        operator:
+          type: string
+        agent:
+          type: string
+        lastSeen:
+          type: integer
+          format: int64
+        path:
+          type: string
+
+    CallsignStat:
+      type: object
+      required:
+        - call
+        - count
+      properties:
+        call:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    CountryStat:
+      type: object
+      required:
+        - name
+        - count
+        - flag
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          format: int64
+        flag:
+          type: string
+
+    ServerStatus:
+      type: object
+      required:
+        - uptime
+        - activeClients
+        - activeSessions
+        - totalQSOs
+        - uniqueCallsigns
+        - topCallsigns
+        - topCountries
+      properties:
+        uptime:
+          type: integer
+          format: int64
+        activeClients:
+          type: integer
+          format: int64
+        activeSessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientSession'
+        totalQSOs:
+          type: integer
+          format: int64
+        uniqueCallsigns:
+          type: integer
+          format: int64
+        topCallsigns:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallsignStat'
+        topCountries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountryStat'
+
+    QsoTimePoint:
+      type: object
+      required:
+        - time
+        - value
+      properties:
+        time:
+          type: integer
+          format: int64
+        value:
+          type: integer
+          format: int64
+
+    IpResponse:
+      type: object
+      required:
+        - ip
+      properties:
+        ip:
+          type: string

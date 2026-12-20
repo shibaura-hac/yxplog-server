@@ -1,0 +1,33 @@
+[workspace]
+members = [".", "crates/yxplog-openapi"]
+resolver = "3"
+
+[package]
+name = "yxplog-server"
+version = "0.2.0"
+edition = "2024"
+description = "QSO logging system REST API server developed by JA1YXP"
+
+[dependencies]
+async-trait = "0.1"
+axum = { version = "0.8", features = ["multipart"] }
+axum-extra = { version = "0.12", features = ["cookie"] }
+chrono = "0.4"
+csv = "1"
+encoding_rs = "0.8"
+headers = "0.4"
+http = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "sync"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+yxplog_openapi = { path = "crates/yxplog-openapi" }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

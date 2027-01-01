@@ -37,7 +37,7 @@ export default function LogApp() {
       fetchLogs(latestId);
     }, settings.pollingInterval);
 
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     const handleScroll = () => {
         if (!isScrolling()) {
             setShowScrollButton(false);
@@ -74,7 +74,8 @@ export default function LogApp() {
         if (isScrolling()) {
           setShowScrollButton(true);
         } else {
-          scrollToBottom();
+          // 新しい行が描画されてからスクロールする
+          requestAnimationFrame(scrollToBottom);
         }
       }
       setIsError(false);
@@ -85,7 +86,7 @@ export default function LogApp() {
   };
 
   const isScrolling = () => {
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     if (!el) return false;
     return (
       el.scrollTop + el.clientHeight < el.scrollHeight - 30
@@ -93,7 +94,7 @@ export default function LogApp() {
   };
 
   const scrollToBottom = () => {
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     if (el) {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       setShowScrollButton(false);
@@ -142,8 +143,9 @@ export default function LogApp() {
   if (!settings) return null;
 
   return (
-    <>
+    <div className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col overflow-hidden">
       <Navbar 
+        inline
         operator={operator} 
         onOperatorChange={setOperator} 
         isError={isError} 
@@ -170,6 +172,6 @@ export default function LogApp() {
           onClose={() => setSelectedCallsign(null)} 
         />
       )}
-    </>
+    </div>
   );
 }

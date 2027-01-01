@@ -7,7 +7,7 @@ export default function App({ Component, url }) {
     <html data-theme="light">
       <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
         <title>yxplog | normal mode</title>
         {/* daisyUI + Tailwind via CDN for reliability in this environment */}
         <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />

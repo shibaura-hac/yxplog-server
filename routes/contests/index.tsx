@@ -8,7 +8,7 @@ export default function ContestsPage() {
   return (
     <>
       <Navbar operator="" onOperatorChange={() => {}} isError={false} />
-      <div className="pt-20">
+      <div className="pt-14 md:pt-20">
         <ContestManager />
       </div>
     </>

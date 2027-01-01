@@ -61,22 +61,22 @@ export default function StationModal({ callsign, onClose }: StationModalProps) {
 
   return (
     <div className="modal modal-open z-[100]">
-      <div className="modal-box max-w-2xl border border-base-300 shadow-2xl">
-        <div className="flex justify-between items-start mb-6">
-          <div className="flex items-center gap-4">
-            <div className="text-4xl">{info?.flag ?? "🏳️"}</div>
-            <div>
-              <h3 className="font-black text-3xl tracking-tighter text-primary">{callsign}</h3>
+      <div className="modal-box max-w-2xl p-4 md:p-6 border border-base-300 shadow-2xl">
+        <div className="flex justify-between items-start gap-2 mb-4 md:mb-6">
+          <div className="flex items-center gap-2 md:gap-4 min-w-0">
+            <div className="text-3xl md:text-4xl">{info?.flag ?? "🏳️"}</div>
+            <div className="min-w-0">
+              <h3 className="font-black text-xl sm:text-2xl md:text-3xl break-all tracking-tighter text-primary">{callsign}</h3>
               <p className="text-sm font-bold opacity-60 uppercase">{info?.name ?? "Unknown Country"}</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1 md:gap-2 shrink-0">
             <a 
               href={`https://www.qrz.com/db/${callsign}`} 
               target="_blank" 
               className="btn btn-sm btn-outline gap-1"
             >
-              <span>QRZ.com</span>
+              <span>QRZ<span className="hidden sm:inline">.com</span></span>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3 h-3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
@@ -91,7 +91,7 @@ export default function StationModal({ callsign, onClose }: StationModalProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="bg-base-200 p-4 rounded-xl">
+            <div className="bg-base-200 p-3 md:p-4 rounded-xl">
               <h4 className="text-xs font-black uppercase opacity-40 mb-3">Contact History</h4>
               <div className="overflow-x-auto">
                 <table className="table table-xs table-zebra w-full">

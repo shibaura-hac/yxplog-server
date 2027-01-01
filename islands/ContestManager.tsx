@@ -106,7 +106,7 @@ export default function ContestManager() {
             <form onSubmit={handleAddContest} className="flex flex-col gap-4">
               <div className="form-control">
                 <label className="label"><span className="label-text">Contest Name</span></label>
-                <input type="text" name="name" className="input input-bordered" required />
+                <input type="text" name="name" className="input input-bordered w-full min-w-0 text-base md:text-sm" required />
               </div>
               <div className="form-control">
                 <label className="label"><span className="label-text">Type</span></label>
@@ -118,15 +118,15 @@ export default function ContestManager() {
               </div>
               <div className="form-control">
                 <label className="label"><span className="label-text">Year</span></label>
-                <input type="number" name="year" className="input input-bordered" defaultValue={new Date().getFullYear()} required />
+                <input type="number" name="year" className="input input-bordered w-full min-w-0 text-base md:text-sm" defaultValue={new Date().getFullYear()} required />
               </div>
               <div className="form-control">
                 <label className="label"><span className="label-text">Start Time</span></label>
-                <input type="datetime-local" name="start" className="input input-bordered" required />
+                <input type="datetime-local" name="start" className="input input-bordered w-full min-w-0 text-base md:text-sm" required />
               </div>
               <div className="form-control">
                 <label className="label"><span className="label-text">End Time</span></label>
-                <input type="datetime-local" name="end" className="input input-bordered" required />
+                <input type="datetime-local" name="end" className="input input-bordered w-full min-w-0 text-base md:text-sm" required />
               </div>
               <div className="modal-action">
                 <button type="button" className="btn" onClick={() => setShowModal(false)}>Cancel</button>

@@ -131,7 +131,13 @@ export default function LogApp() {
         body: JSON.stringify(qso),
       });
       if (response.ok) {
+        // 連続して記録できるよう、バンドとモードは送信後も保持する
+        const band = form.elements.namedItem("band") as HTMLSelectElement;
+        const mode = form.elements.namedItem("mode") as HTMLSelectElement;
+        const kept = { band: band.value, mode: mode.value };
         form.reset();
+        band.value = kept.band;
+        mode.value = kept.mode;
         (form.querySelector('input[name="call"]') as HTMLInputElement)?.focus();
         fetchLogs(logs.length > 0 ? logs[logs.length - 1].id : undefined);
       }

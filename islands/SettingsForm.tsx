@@ -19,9 +19,9 @@ export default function SettingsForm() {
   if (!settings) return <div className="loading loading-dots loading-lg"></div>;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4 md:gap-8">
       <div className="card bg-base-100 shadow-xl border border-base-300">
-        <div className="card-body">
+        <div className="card-body p-4 md:p-8">
           <h2 className="card-title text-2xl font-bold mb-4">General Configuration</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -31,7 +31,7 @@ export default function SettingsForm() {
               </label>
               <input 
                 type="text" 
-                className="input input-bordered w-full" 
+                className="input input-bordered w-full text-base md:text-sm" 
                 value={settings.defaultRstNormal}
                 onInput={(e) => handleChange("defaultRstNormal", (e.target as HTMLInputElement).value)}
               />
@@ -43,7 +43,7 @@ export default function SettingsForm() {
               </label>
               <input 
                 type="text" 
-                className="input input-bordered w-full font-bold text-primary" 
+                className="input input-bordered w-full text-base md:text-sm font-bold text-primary" 
                 value={settings.defaultRstContest}
                 onInput={(e) => handleChange("defaultRstContest", (e.target as HTMLInputElement).value)}
               />
@@ -55,7 +55,7 @@ export default function SettingsForm() {
               </label>
               <input 
                 type="number" 
-                className="input input-bordered w-full" 
+                className="input input-bordered w-full text-base md:text-sm" 
                 value={settings.pollingInterval}
                 onInput={(e) => handleChange("pollingInterval", parseInt((e.target as HTMLInputElement).value) || 5000)}
               />
@@ -71,7 +71,7 @@ export default function SettingsForm() {
       </div>
 
       <div className="card bg-base-100 shadow-xl border border-base-300">
-        <div className="card-body">
+        <div className="card-body p-4 md:p-8">
           <h2 className="card-title text-error font-bold mb-4">Danger Zone</h2>
           <p className="text-sm opacity-70 mb-4">These actions are permanent and cannot be undone.</p>
           <div className="flex flex-wrap gap-4">

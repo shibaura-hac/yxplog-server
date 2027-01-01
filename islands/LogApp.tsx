@@ -37,7 +37,7 @@ export default function LogApp() {
       fetchLogs(latestId);
     }, settings.pollingInterval);
 
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     const handleScroll = () => {
         if (!isScrolling()) {
             setShowScrollButton(false);
@@ -74,7 +74,8 @@ export default function LogApp() {
         if (isScrolling()) {
           setShowScrollButton(true);
         } else {
-          scrollToBottom();
+          // 新しい行が描画されてからスクロールする
+          requestAnimationFrame(scrollToBottom);
         }
       }
       setIsError(false);
@@ -85,7 +86,7 @@ export default function LogApp() {
   };
 
   const isScrolling = () => {
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     if (!el) return false;
     return (
       el.scrollTop + el.clientHeight < el.scrollHeight - 30
@@ -93,7 +94,7 @@ export default function LogApp() {
   };
 
   const scrollToBottom = () => {
-    const el = document.querySelector(".table-container");
+    const el = document.querySelector(".qso-scroll");
     if (el) {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       setShowScrollButton(false);
@@ -130,7 +131,13 @@ export default function LogApp() {
         body: JSON.stringify(qso),
       });
       if (response.ok) {
+        // 連続して記録できるよう、バンドとモードは送信後も保持する
+        const band = form.elements.namedItem("band") as HTMLSelectElement;
+        const mode = form.elements.namedItem("mode") as HTMLSelectElement;
+        const kept = { band: band.value, mode: mode.value };
         form.reset();
+        band.value = kept.band;
+        mode.value = kept.mode;
         (form.querySelector('input[name="call"]') as HTMLInputElement)?.focus();
         fetchLogs(logs.length > 0 ? logs[logs.length - 1].id : undefined);
       }
@@ -142,8 +149,9 @@ export default function LogApp() {
   if (!settings) return null;
 
   return (
-    <>
+    <div className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col overflow-hidden">
       <Navbar 
+        inline
         operator={operator} 
         onOperatorChange={setOperator} 
         isError={isError} 
@@ -170,6 +178,6 @@ export default function LogApp() {
           onClose={() => setSelectedCallsign(null)} 
         />
       )}
-    </>
+    </div>
   );
 }

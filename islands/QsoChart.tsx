@@ -63,7 +63,7 @@ export default function QsoChart() {
 
   return (
     <div className="card bg-base-100 shadow-xl border border-base-300 w-full mt-8">
-      <div className="card-body">
+      <div className="card-body p-4 md:p-8">
         <h2 className="card-title text-lg font-bold mb-2">QSO Activity Over Time</h2>
         <div ref={chartContainerRef} className="w-full h-[300px]" />
       </div>
